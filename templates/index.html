@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mrigtrishna Event Hub</title>
+    <!-- External CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="header">
+        <h1>Trace-M Command Center</h1>
+        <p style="color: var(--text-muted);">IoT ESP32-CAM Tracking System</p>
+    </div>
+
+    <div class="dashboard">
+        <div class="main-column">
+            <div class="panel">
+                <h2 class="panel-title">Live Node Feed</h2>
+                <div class="video-container">
+                    <img src="/video_feed" alt="Live Camera Feed">
+                </div>
+            </div>
+
+            <div class="panel" style="margin-top: 20px;">
+                <h2 class="panel-title">Add New Student</h2>
+                <form class="upload-section" id="uploadForm">
+                    <input type="text" id="studentName" placeholder="Enter Student Name" required>
+                    <input type="file" id="studentPhoto" accept="image/*" required>
+                    <button type="submit" id="submitBtn">Register Face</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2 class="panel-title">Today's Attendance</h2>
+            <ul class="ledger-list" id="ledgerList">
+                <li class="ledger-item">
+                    <span><strong>System</strong></span>
+                    <span class="ledger-time" style="color: var(--text-muted);">Initializing...</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- External JavaScript -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

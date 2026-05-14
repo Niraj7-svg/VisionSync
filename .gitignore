@@ -1,0 +1,35 @@
+# ========================
+# 1. PYTHON BACKEND
+# ========================
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+
+# ========================
+# 2. NEXT.JS FRONTEND (Nested)
+# ========================
+trace-m-ui/node_modules/
+trace-m-ui/.next/
+trace-m-ui/out/
+trace-m-ui/build/
+trace-m-ui/.env*.local
+trace-m-ui/npm-debug.log*
+
+# ========================
+# 3. BIOMETRIC & LOG DATA (Do Not Upload)
+# ========================
+logs/*.json
+static/unknown_captures/*
+known_faces/*
+
+# Keep the folders alive in the cloud, but empty
+!known_faces/.gitkeep
+!static/unknown_captures/.gitkeep
+
+# ========================
+# 4. OS FILES
+# ========================
+.DS_Store
+Thumbs.db

@@ -1,0 +1,77 @@
+:root {
+    --bg-main: #0d1117;
+    --bg-panel: #161b22;
+    --border: #30363d;
+    --accent: #58a6ff;
+    --text-main: #c9d1d9;
+    --text-muted: #8b949e;
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: system-ui, -apple-system, sans-serif;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.header { text-align: center; margin-bottom: 30px; width: 100%; }
+.header h1 { margin: 0; color: var(--accent); font-size: 2.5rem; letter-spacing: 1px; }
+
+.dashboard {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+    width: 100%;
+    max-width: 1200px;
+}
+
+.panel {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+}
+
+.panel-title { margin-top: 0; border-bottom: 1px solid var(--border); padding-bottom: 10px; color: white; }
+
+.video-container { width: 100%; border-radius: 8px; overflow: hidden; background-color: #000; display: flex; justify-content: center; }
+.video-container img { width: 100%; height: auto; max-height: 500px; object-fit: cover; }
+
+.upload-section { margin-top: 20px; display: flex; gap: 10px; align-items: center; }
+input[type="text"], input[type="file"] {
+    background-color: var(--bg-main);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 10px;
+    border-radius: 6px;
+    flex-grow: 1;
+}
+
+button {
+    background-color: var(--accent);
+    color: #000;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+button:hover { background-color: #3182ce; color: white; }
+
+.ledger-list { list-style: none; padding: 0; margin: 0; height: 500px; overflow-y: auto; }
+.ledger-item {
+    background-color: var(--bg-main);
+    border: 1px solid var(--border);
+    margin-bottom: 10px;
+    padding: 15px;
+    border-radius: 6px;
+    display: flex;
+    justify-content: space-between;
+}
+.ledger-time { color: var(--text-muted); font-size: 0.9em; }
