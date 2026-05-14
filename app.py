@@ -12,14 +12,13 @@ class AttendanceServer:
         self.host = host
         self.port = port
         
-        # Instantiate core objects
         self.db = FaceDatabase()
         self.vision_engine = VisionEngine(self.db, tolerance=0.48)
         
-        # Configure Web Framework
         base_dir = os.path.abspath(os.path.dirname(__file__))
         template_dir = os.path.join(base_dir, 'templates')
-        self.app = Flask(__name__, template_folder=template_dir)
+        # Instruct Flask to open the static folder to the web
+        self.app = Flask(__name__, template_folder=template_dir, static_folder=os.path.join(base_dir, 'static'))
         CORS(self.app)
         
         self._register_routes()
@@ -51,6 +50,32 @@ class AttendanceServer:
                 return jsonify(data)
             except Exception as e: 
                 return jsonify({"error": str(e)}), 500
+
+        @self.app.route('/api/unknowns')
+        def api_unknowns():
+            target_date = request.args.get('date', datetime.now().strftime("%Y-%m-%d"))
+            daily_dir = os.path.join(self.db.unknown_captures_dir, target_date)
+            
+            if not os.path.exists(daily_dir):
+                return jsonify([])
+                
+            captures = []
+            files = [f for f in os.listdir(daily_dir) if f.endswith('.jpg')]
+            
+            for file in files:
+                parts = file.replace('.jpg', '').split('_')
+                if len(parts) >= 3:
+                    uid = f"{parts[0]}_{parts[1]}"
+                    time_str = parts[2].replace('-', ':')
+                    captures.append({
+                        "id": uid,
+                        "time": time_str,
+                        # Pass the direct URL so Next.js can render it
+                        "url": f"http://localhost:5001/static/unknown_captures/{target_date}/{file}"
+                    })
+            
+            captures.sort(key=lambda x: x['time'], reverse=True)
+            return jsonify(captures)
 
     def run(self):
         print(f"System: [Server] Booting Trace-M API on {self.host}:{self.port}")

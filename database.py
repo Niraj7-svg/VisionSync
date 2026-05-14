@@ -3,6 +3,8 @@ import os
 import json
 import time
 import tempfile
+import cv2
+import numpy as np
 from datetime import datetime
 
 class FaceDatabase:
@@ -11,12 +13,20 @@ class FaceDatabase:
         self.faces_dir = os.path.join(self.base_dir, faces_dir)
         self.log_folder = os.path.join(self.base_dir, log_dir)
         
+        # Static directory for serving compressed images to Next.js
+        self.static_dir = os.path.join(self.base_dir, "static")
+        self.unknown_captures_dir = os.path.join(self.static_dir, "unknown_captures")
+        
         self.known_names = []
         self.known_faces = []
         self.last_seen = {} 
         
-        if not os.path.exists(self.log_folder):
-            os.makedirs(self.log_folder)
+        # Threat Memory: Holds unknowns in RAM to enforce the 10-minute cooldown
+        self.session_unknowns = [] 
+        
+        for folder in [self.log_folder, self.static_dir, self.unknown_captures_dir]:
+            if not os.path.exists(folder):
+                os.makedirs(folder)
             
         self._preload_identities()
 
@@ -92,3 +102,68 @@ class FaceDatabase:
         
         self.last_seen[name] = time.time()
         print(f"System: [Ledger] Logged {name} successfully.")
+
+    def _get_next_unknown_id(self, target_date):
+        daily_dir = os.path.join(self.unknown_captures_dir, target_date)
+        if not os.path.exists(daily_dir):
+            return 1
+        files = [f for f in os.listdir(daily_dir) if f.startswith("Unknown_")]
+        if not files:
+            return 1
+            
+        max_id = 0
+        for f in files:
+            try:
+                num = int(f.split('_')[1])
+                if num > max_id:
+                    max_id = num
+            except:
+                pass
+        return max_id + 1
+
+    def process_unknown(self, encoding, clean_frame, tolerance):
+        current_time = time.time()
+        uid = None
+        now = datetime.now()
+        date_str = now.strftime("%Y-%m-%d")
+        
+        # Check if this stranger is already in our session memory
+        if self.session_unknowns:
+            known_unknown_encodings = [u["encoding"] for u in self.session_unknowns]
+            distances = face_recognition.face_distance(known_unknown_encodings, encoding)
+            if len(distances) > 0:
+                best_match = np.argmin(distances)
+                if distances[best_match] < tolerance:
+                    uid = self.session_unknowns[best_match]["id"]
+                    
+                    # Enforce 10-Minute Cooldown
+                    if (current_time - self.session_unknowns[best_match]["last_seen"]) < 600:
+                        return uid
+                        
+                    # If 10 minutes have passed, update time and capture again
+                    self.session_unknowns[best_match]["last_seen"] = current_time
+
+        # Generate a new ID if they are completely unrecognized
+        if not uid:
+            next_id = self._get_next_unknown_id(date_str)
+            uid = f"Unknown_{str(next_id).zfill(3)}"
+            self.session_unknowns.append({"id": uid, "encoding": encoding, "last_seen": current_time})
+
+        # Image Compression & Storage
+        time_str = now.strftime("%H-%M-%S")
+        daily_dir = os.path.join(self.unknown_captures_dir, date_str)
+        if not os.path.exists(daily_dir):
+            os.makedirs(daily_dir)
+            
+        filepath = os.path.join(daily_dir, f"{uid}_{time_str}.jpg")
+        
+        height, width = clean_frame.shape[:2]
+        scale = 720 / float(max(height, 1))
+        new_width = int(width * scale)
+        resized_frame = cv2.resize(clean_frame, (new_width, 720))
+        
+        # Compress at 50% quality to save storage
+        cv2.imwrite(filepath, resized_frame, [int(cv2.IMWRITE_JPEG_QUALITY), 50])
+        print(f"System: [Security] Unauthorized presence captured -> {uid}")
+        
+        return uid

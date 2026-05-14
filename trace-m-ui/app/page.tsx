@@ -1,5 +1,6 @@
 import VideoFeed from './components/VideoFeed';
 import Ledger from './components/Ledger';
+import UnknownGallery from './components/UnknownGallery';
 
 export default function Home() {
   return (
@@ -12,12 +13,11 @@ export default function Home() {
       </header>
 
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column: Live Feed (Takes up 2/3 of the space on large screens) */}
-        <div className="lg:col-span-2">
+        <div className="lg:col-span-2 space-y-6">
           <VideoFeed />
+          <UnknownGallery />
         </div>
 
-        {/* Right Column: Ledger (Takes up 1/3 of the space) */}
         <div className="lg:col-span-1">
           <Ledger />
         </div>
